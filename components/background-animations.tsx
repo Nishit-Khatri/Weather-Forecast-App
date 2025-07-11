@@ -1,30 +1,50 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useState,useEffect } from "react";
 import { Cloud, CloudRain, Sun } from "lucide-react";
 
 export function BackgroundAnimations() {
-  // Generate random positions and delays for floating elements
-  const generateFloatingElements = (
-    count: number,
-    Element: React.ElementType,
-    className: string
-  ) => {
-    return Array.from({ length: count }, (_, i) => ({
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [clouds, setClouds] = useState<any[]>([]);
+  const [suns, setSuns] = useState<any[]>([]);
+  const [raindrops, setRaindrops] = useState<any[]>([]);
+  const [particles, setParticles] = useState<any[]>([]);
+  
+  useEffect(() => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    setDimensions({ width, height });
+  
+    const generateFloatingElements = (
+      count: number,
+      Element: React.ElementType,
+      className: string
+    ) => {
+      return Array.from({ length: count }, (_, i) => ({
+        id: i,
+        Element,
+        className,
+        initialX: Math.random() * width,
+        initialY: Math.random() * height,
+        duration: 15 + Math.random() * 10,
+        delay: Math.random() * 5,
+        size: 20 + Math.random() * 20,
+      }));
+    };
+  
+    setClouds(generateFloatingElements(6, Cloud, "text-white/20"));
+    setSuns(generateFloatingElements(3, Sun, "text-yellow-300/30"));
+    setRaindrops(generateFloatingElements(8, CloudRain, "text-blue-300/25"));
+  
+    const particles = Array.from({ length: 20 }, (_, i) => ({
       id: i,
-      Element,
-      className,
-      initialX: Math.random() * window.innerWidth,
-      initialY: Math.random() * window.innerHeight,
-      duration: 15 + Math.random() * 10,
-      delay: Math.random() * 5,
-      size: 20 + Math.random() * 20,
+      x: Math.random() * width,
+      y: Math.random() * height,
     }));
-  };
-
-  const clouds = generateFloatingElements(6, Cloud, "text-white/20");
-  const suns = generateFloatingElements(3, Sun, "text-yellow-300/30");
-  const raindrops = generateFloatingElements(8, CloudRain, "text-blue-300/25");
+    setParticles(particles);
+  }, []);
+  
 
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
@@ -127,26 +147,23 @@ export function BackgroundAnimations() {
 
       {/* Floating Particles */}
       <div className="absolute inset-0">
-        {Array.from({ length: 20 }, (_, i) => (
-          <motion.div
-            key={`particle-${i}`}
-            className="absolute w-1 h-1 bg-amber-200/40 rounded-full"
-            initial={{
-              x: Math.random() * window.innerWidth,
-              y: Math.random() * window.innerHeight,
-            }}
-            animate={{
-              x: Math.random() * window.innerWidth,
-              y: Math.random() * window.innerHeight,
-            }}
-            transition={{
-              duration: 10 + Math.random() * 10,
-              repeat: Number.POSITIVE_INFINITY,
-              ease: "linear",
-            }}
-          />
-        ))}
-      </div>
+      {particles.map((p, i) => (
+        <motion.div
+          key={`particle-${i}`}
+          className="absolute w-1 h-1 bg-amber-200/40 rounded-full"
+          initial={{ x: p.x, y: p.y }}
+          animate={{
+            x: Math.random() * screen.width,
+            y: Math.random() * screen.height,
+          }}
+          transition={{
+            duration: 10 + Math.random() * 10,
+            repeat: Number.POSITIVE_INFINITY,
+            ease: "linear",
+          }}
+        />
+      ))}
+    </div>
 
       {/* Animated Shapes */}
       <motion.div

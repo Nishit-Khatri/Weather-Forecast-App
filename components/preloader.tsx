@@ -8,23 +8,27 @@ export function Preloader() {
   const [isLoading, setIsLoading] = useState(true)
   const [particles, setParticles] = useState<{ x: number; y: number }[]>([])
 
-  useEffect(() => {
-    // ✅ window is available here
-    const timer = setTimeout(() => {
-      setIsLoading(false)
-    }, 2000)
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
-    // Generate random particle positions once client-side
-    const width = window.innerWidth
-    const height = window.innerHeight
-    const newParticles = Array.from({ length: 15 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-    }))
-    setParticles(newParticles)
+useEffect(() => {
+  const timer = setTimeout(() => {
+    setIsLoading(false);
+  }, 2000);
 
-    return () => clearTimeout(timer)
-  }, [])
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+
+  setDimensions({ width, height }); // ✅ Save window dimensions
+
+  const newParticles = Array.from({ length: 15 }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+  }));
+  setParticles(newParticles);
+
+  return () => clearTimeout(timer);
+}, []);
+
 
   if (!isLoading) return null
 
