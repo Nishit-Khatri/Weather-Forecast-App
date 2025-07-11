@@ -1,11 +1,15 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { Cloud, CloudRain, Sun } from "lucide-react"
+import { motion } from "framer-motion";
+import { Cloud, CloudRain, Sun } from "lucide-react";
 
 export function BackgroundAnimations() {
   // Generate random positions and delays for floating elements
-  const generateFloatingElements = (count: number, Element: any, className: string) => {
+  const generateFloatingElements = (
+    count: number,
+    Element: React.ElementType,
+    className: string
+  ) => {
     return Array.from({ length: count }, (_, i) => ({
       id: i,
       Element,
@@ -15,12 +19,12 @@ export function BackgroundAnimations() {
       duration: 15 + Math.random() * 10,
       delay: Math.random() * 5,
       size: 20 + Math.random() * 20,
-    }))
-  }
+    }));
+  };
 
-  const clouds = generateFloatingElements(6, Cloud, "text-white/20")
-  const suns = generateFloatingElements(3, Sun, "text-yellow-300/30")
-  const raindrops = generateFloatingElements(8, CloudRain, "text-blue-300/25")
+  const clouds = generateFloatingElements(6, Cloud, "text-white/20");
+  const suns = generateFloatingElements(3, Sun, "text-yellow-300/30");
+  const raindrops = generateFloatingElements(8, CloudRain, "text-blue-300/25");
 
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
@@ -189,5 +193,5 @@ export function BackgroundAnimations() {
         }}
       />
     </div>
-  )
+  );
 }

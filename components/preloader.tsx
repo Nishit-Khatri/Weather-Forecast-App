@@ -6,12 +6,22 @@ import { motion } from "framer-motion"
 
 export function Preloader() {
   const [isLoading, setIsLoading] = useState(true)
+  const [particles, setParticles] = useState<{ x: number; y: number }[]>([])
 
   useEffect(() => {
-    // Simulate loading time
+    // ✅ window is available here
     const timer = setTimeout(() => {
       setIsLoading(false)
     }, 2000)
+
+    // Generate random particle positions once client-side
+    const width = window.innerWidth
+    const height = window.innerHeight
+    const newParticles = Array.from({ length: 15 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+    }))
+    setParticles(newParticles)
 
     return () => clearTimeout(timer)
   }, [])
@@ -28,14 +38,11 @@ export function Preloader() {
       {/* Background Animation */}
       <div className="absolute inset-0">
         {/* Floating particles */}
-        {Array.from({ length: 15 }, (_, i) => (
+        {particles.map((particle, i) => (
           <motion.div
             key={i}
             className="absolute w-2 h-2 bg-amber-200/30 rounded-full"
-            initial={{
-              x: Math.random() * window.innerWidth,
-              y: Math.random() * window.innerHeight,
-            }}
+            initial={{ x: particle.x, y: particle.y }}
             animate={{
               x: Math.random() * window.innerWidth,
               y: Math.random() * window.innerHeight,

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import {
   Search,
@@ -61,7 +62,7 @@ interface SavedLocation {
 
 const WeatherApp: React.FC = () => {
   const [query, setQuery] = useState("");
-  const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [_weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [savedLocations, setSavedLocations] = useState<SavedLocation[]>([]);
@@ -71,9 +72,9 @@ const WeatherApp: React.FC = () => {
     null
   );
 
-  const [appLoaded, setAppLoaded] = useState(false);
+  const [_appLoaded, setAppLoaded] = useState(false);
 
-  const API_KEY = process.env.NEXT_PUBLIC_API_KEY; 
+  const API_KEY = process.env.NEXT_PUBLIC_API_KEY;
 
   const fetchWeather = async (location: string) => {
     if (!location.trim()) return;
@@ -99,7 +100,6 @@ const WeatherApp: React.FC = () => {
       return data;
     }
   };
- 
 
   const addToSaved = () => {
     if (!currentWeather) return;
@@ -111,7 +111,6 @@ const WeatherApp: React.FC = () => {
       country: currentWeather.location.country,
       weather: JSON.parse(JSON.stringify(currentWeather)),
       url: currentWeather.current.condition.icon,
-     
     };
 
     setSavedAnimation(newLocation.id);
@@ -127,7 +126,7 @@ const WeatherApp: React.FC = () => {
 
     try {
       await new Promise((resolve) => setTimeout(resolve, 800));
-      
+
       const data: WeatherData = await fetchWeather(
         `${location.name}, ${location.region}, ${location.country}`
       );
@@ -156,7 +155,7 @@ const WeatherApp: React.FC = () => {
 
       const data = await fetchWeather(query);
       setCurrentWeather(data);
-    } catch (err) {
+    } catch (_err) {
       setError("Failed to fetch weather data. Please try again.");
     } finally {
       setLoading(false);
@@ -166,9 +165,7 @@ const WeatherApp: React.FC = () => {
   useEffect(() => {
     const loadDefaultWeather = async () => {
       await new Promise((resolve) => setTimeout(resolve, 2500));
-
-      const defaultLocation = "Mumbai,India";
-      const data = await fetchWeather(defaultLocation);
+      const data = await fetchWeather("Mumbai,India");
       setCurrentWeather(data);
       setAppLoaded(true);
     };
@@ -181,7 +178,13 @@ const WeatherApp: React.FC = () => {
 
       {/* Background Animations */}
       <BackgroundAnimations />
-      {currentWeather && <WeatherBackground weatherCondition={currentWeather.current.condition.text} />}
+      {currentWeather?.current ? (
+        <WeatherBackground
+          weatherCondition={currentWeather.current.condition.text}
+        />
+      ) : (
+        <div className="text-sm text-red-500">No weather data available</div>
+      )}
 
       <div className="min-h-screen relative z-10 p-4">
         <motion.div
@@ -289,15 +292,28 @@ const WeatherApp: React.FC = () => {
                     <Card className="mb-6 backdrop-blur-sm bg-white/80">
                       <CardHeader className="flex flex-row items-center justify-between">
                         <div>
-                          <CardTitle className="flex items-center gap-2 text-black">
-                            <MapPin className="h-5 w-5" />
-                            {currentWeather.location.name}
-                          </CardTitle>
-                          <CardDescription>
-                            {currentWeather.location.region &&
-                              `${currentWeather.location.region}, `}
-                            {currentWeather.location.country}
-                          </CardDescription>
+                          {currentWeather?.location?.name ? (
+                            <CardTitle className="flex items-center gap-2 text-black">
+                              <MapPin className="h-5 w-5" />
+                              {currentWeather.location.name}
+                            </CardTitle>
+                          ) : (
+                            <div className="text-gray-500 text-sm">
+                              Loading location...
+                            </div>
+                          )}
+
+                          {currentWeather?.location ? (
+                            <CardDescription>
+                              {currentWeather.location.region &&
+                                `${currentWeather.location.region}, `}
+                              {currentWeather.location.country}
+                            </CardDescription>
+                          ) : (
+                            <div className="text-gray-500 text-sm">
+                              Loading location...
+                            </div>
+                          )}
                         </div>
                         <Button
                           onClick={addToSaved}
@@ -327,8 +343,21 @@ const WeatherApp: React.FC = () => {
                               animate={{ scale: 1, opacity: 1 }}
                               transition={{ duration: 0.5, delay: 0.2 }}
                             >
-                              <img src={currentWeather.current.condition.icon} alt={currentWeather.current.condition.text} />
-                            
+                              {currentWeather?.current?.condition?.icon ? (
+                                <Image
+                                  height={64}
+                                  width={64}
+                                  src={`https:${currentWeather.current.condition.icon}`}
+                                  alt={
+                                    currentWeather.current.condition.text ||
+                                    "Weather Icon"
+                                  }
+                                />
+                              ) : (
+                                <div className="text-sm text-muted">
+                                  Loading icon...
+                                </div>
+                              )}
                             </motion.div>
                             <motion.div
                               className="text-4xl font-bold mb-1"
@@ -336,7 +365,9 @@ const WeatherApp: React.FC = () => {
                               animate={{ y: 0, opacity: 1 }}
                               transition={{ duration: 0.5, delay: 0.3 }}
                             >
-                              {currentWeather.current.temp_c}°C
+                              {currentWeather?.current?.temp_c != null
+                                ? `${currentWeather.current.temp_c}°C`
+                                : "N/A"}
                             </motion.div>
                             <motion.div
                               className="text-gray-600 mb-2"
@@ -344,7 +375,9 @@ const WeatherApp: React.FC = () => {
                               animate={{ y: 0, opacity: 1 }}
                               transition={{ duration: 0.5, delay: 0.4 }}
                             >
-                              {currentWeather.current.temp_f}°F
+                              {currentWeather?.current?.temp_f != null
+                                ? `${currentWeather.current.temp_f}°F`
+                                : "N/A"}
                             </motion.div>
                             <motion.div
                               initial={{ y: 10, opacity: 0 }}
@@ -352,7 +385,8 @@ const WeatherApp: React.FC = () => {
                               transition={{ duration: 0.5, delay: 0.5 }}
                             >
                               <Badge variant="secondary" className="text-sm">
-                                {currentWeather.current.condition.text}
+                                {currentWeather?.current?.condition?.text ??
+                                  "Condition not available"}
                               </Badge>
                             </motion.div>
                           </div>
@@ -364,7 +398,9 @@ const WeatherApp: React.FC = () => {
                                   <Thermometer className="h-4 w-4 text-orange-500" />
                                 ),
                                 label: "Feels like",
-                                value: `${currentWeather.current.feelslike_c}°C`,
+                                value: `${
+                                  currentWeather?.current?.feelslike_c ?? "N/A"
+                                }°C`,
                                 delay: 0.3,
                               },
                               {
@@ -372,7 +408,9 @@ const WeatherApp: React.FC = () => {
                                   <Droplets className="h-4 w-4 text-blue-500" />
                                 ),
                                 label: "Humidity",
-                                value: `${currentWeather.current.humidity}%`,
+                                value: `${
+                                  currentWeather?.current?.humidity ?? "N/A"
+                                }%`,
                                 delay: 0.4,
                               },
                               {
@@ -380,7 +418,11 @@ const WeatherApp: React.FC = () => {
                                   <Wind className="h-4 w-4 text-gray-500" />
                                 ),
                                 label: "Wind",
-                                value: `${currentWeather.current.wind_kph} km/h ${currentWeather.current.wind_dir}`,
+                                value: `${
+                                  currentWeather?.current?.wind_kph ?? "N/A"
+                                } km/h ${
+                                  currentWeather?.current?.wind_dir ?? ""
+                                }`,
                                 delay: 0.5,
                               },
                               {
@@ -388,7 +430,9 @@ const WeatherApp: React.FC = () => {
                                   <Eye className="h-4 w-4 text-purple-500" />
                                 ),
                                 label: "Visibility",
-                                value: `${currentWeather.current.vis_km} km`,
+                                value: `${
+                                  currentWeather?.current?.vis_km ?? "N/A"
+                                } km`,
                                 delay: 0.6,
                               },
                             ].map((item, index) => (
@@ -424,20 +468,20 @@ const WeatherApp: React.FC = () => {
                         >
                           <div className="flex items-center gap-2">
                             <div className="text-yellow-600 font-semibold">
-                              UV Index: {currentWeather.current.uv}
+                              UV Index: {currentWeather?.current?.uv ?? "N/A"}
                             </div>
                             <Badge
                               variant={
-                                currentWeather.current.uv > 7
+                                (currentWeather?.current?.uv ?? 0) > 7
                                   ? "destructive"
-                                  : currentWeather.current.uv > 3
+                                  : (currentWeather?.current?.uv ?? 0) > 3
                                   ? "default"
                                   : "secondary"
                               }
                             >
-                              {currentWeather.current.uv > 7
+                              {(currentWeather?.current?.uv ?? 0) > 7
                                 ? "High"
-                                : currentWeather.current.uv > 3
+                                : (currentWeather?.current?.uv ?? 0) > 3
                                 ? "Moderate"
                                 : "Low"}
                             </Badge>
@@ -480,7 +524,10 @@ const WeatherApp: React.FC = () => {
                           <motion.div
                             key={location.id}
                             className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"
-                            onClick={() => {loadSavedLocationWeather(location); setQuery(location.name)}}
+                            onClick={() => {
+                              loadSavedLocationWeather(location);
+                              setQuery(location.name);
+                            }}
                             initial={{ opacity: 0, x: -20 }}
                             animate={{
                               opacity: 1,
@@ -511,10 +558,10 @@ const WeatherApp: React.FC = () => {
                               </div>
                               {location.weather && (
                                 <div className="flex items-center gap-2 mt-1">
-                                  <img
-                                    src={
-                                      location.weather.current.condition.icon
-                                    }
+                                  <Image
+                                    height={64}
+                                    width={64}
+                                    src={`https:${location.weather.current.condition.icon}`}
                                     alt={
                                       location.weather.current.condition.text
                                     }
