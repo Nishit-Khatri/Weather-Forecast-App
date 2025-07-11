@@ -72,7 +72,7 @@ const WeatherApp: React.FC = () => {
     null
   );
 
-  const [appLoaded, setAppLoaded] = useState(false);
+  const [, setAppLoaded] = useState(false);
 
   const API_KEY = process.env.NEXT_PUBLIC_API_KEY;
 
@@ -170,7 +170,7 @@ const WeatherApp: React.FC = () => {
       setAppLoaded(true);
     };
     loadDefaultWeather();
-  }, [appLoaded]);
+  }, []);
 
   return (
     <>
@@ -200,7 +200,7 @@ const WeatherApp: React.FC = () => {
             transition={{ duration: 0.5, delay: 2.4 }}
           >
             <h1 className="text-4xl font-bold text-gray-800 mb-2">
-              Weather App
+              Weather Forecast App
             </h1>
             <p className="text-gray-600">
               Get weather information for any location worldwide
