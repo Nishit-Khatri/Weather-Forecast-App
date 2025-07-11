@@ -72,7 +72,7 @@ const WeatherApp: React.FC = () => {
     null
   );
 
-  const [, setAppLoaded] = useState(false);
+  const [appLoaded, setAppLoaded] = useState(false);
 
   const API_KEY = process.env.NEXT_PUBLIC_API_KEY;
 
@@ -170,7 +170,7 @@ const WeatherApp: React.FC = () => {
       setAppLoaded(true);
     };
     loadDefaultWeather();
-  }, []);
+  }, [appLoaded]);
 
   return (
     <>

@@ -8,7 +8,7 @@ export function Preloader() {
   const [isLoading, setIsLoading] = useState(true)
   const [particles, setParticles] = useState<{ x: number; y: number }[]>([])
 
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [, setDimensions] = useState({ width: 0, height: 0 });
 
 useEffect(() => {
   const timer = setTimeout(() => {

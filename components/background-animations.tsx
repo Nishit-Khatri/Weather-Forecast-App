@@ -1,27 +1,44 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState,useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Cloud, CloudRain, Sun } from "lucide-react";
 
+type FloatingElement = {
+  id: number;
+  Element: React.ElementType;
+  className: string;
+  initialX: number;
+  initialY: number;
+  duration: number;
+  delay: number;
+  size: number;
+};
+
+type Particle = {
+  id: number;
+  x: number;
+  y: number;
+};
+
 export function BackgroundAnimations() {
-  const [, setDimensions] = useState({ width: 0, height: 0 });
-  const [clouds, setClouds] = useState<any[]>([]);
-  const [suns, setSuns] = useState<any[]>([]);
-  const [raindrops, setRaindrops] = useState<any[]>([]);
-  const [particles, setParticles] = useState<any[]>([]);
-  
+  const [clouds, setClouds] = useState<FloatingElement[]>([]);
+  const [suns, setSuns] = useState<FloatingElement[]>([]);
+  const [raindrops, setRaindrops] = useState<FloatingElement[]>([]);
+  const [particles, setParticles] = useState<Particle[]>([]);
+  const [screenSize, setScreenSize] = useState({ width: 0, height: 0 });
+
   useEffect(() => {
     const width = window.innerWidth;
     const height = window.innerHeight;
-    setDimensions({ width, height });
-  
+    setScreenSize({ width, height });
+
     const generateFloatingElements = (
       count: number,
       Element: React.ElementType,
       className: string
-    ) => {
-      return Array.from({ length: count }, (_, i) => ({
+    ): FloatingElement[] =>
+      Array.from({ length: count }, (_, i) => ({
         id: i,
         Element,
         className,
@@ -31,20 +48,18 @@ export function BackgroundAnimations() {
         delay: Math.random() * 5,
         size: 20 + Math.random() * 20,
       }));
-    };
-  
+
     setClouds(generateFloatingElements(6, Cloud, "text-white/20"));
     setSuns(generateFloatingElements(3, Sun, "text-yellow-300/30"));
     setRaindrops(generateFloatingElements(8, CloudRain, "text-blue-300/25"));
-  
-    const particles = Array.from({ length: 20 }, (_, i) => ({
+
+    const particleArray: Particle[] = Array.from({ length: 20 }, (_, i) => ({
       id: i,
       x: Math.random() * width,
       y: Math.random() * height,
     }));
-    setParticles(particles);
+    setParticles(particleArray);
   }, []);
-  
 
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
@@ -65,18 +80,14 @@ export function BackgroundAnimations() {
         }}
       />
 
-      {/* Floating Clouds */}
+      {/* Clouds */}
       {clouds.map((cloud) => (
         <motion.div
           key={`cloud-${cloud.id}`}
           className="absolute"
-          initial={{
-            x: -100,
-            y: cloud.initialY,
-            opacity: 0,
-          }}
+          initial={{ x: -100, y: cloud.initialY, opacity: 0 }}
           animate={{
-            x: window.innerWidth + 100,
+            x: screenSize.width + 100,
             y: cloud.initialY + Math.sin(cloud.id) * 50,
             opacity: [0, 1, 1, 0],
           }}
@@ -91,14 +102,14 @@ export function BackgroundAnimations() {
         </motion.div>
       ))}
 
-      {/* Floating Suns */}
+      {/* Suns */}
       {suns.map((sun) => (
         <motion.div
           key={`sun-${sun.id}`}
           className="absolute"
           initial={{
             x: sun.initialX,
-            y: window.innerHeight + 100,
+            y: screenSize.height + 100,
             opacity: 0,
             rotate: 0,
           }}
@@ -119,19 +130,15 @@ export function BackgroundAnimations() {
         </motion.div>
       ))}
 
-      {/* Floating Rain Elements */}
+      {/* Rain */}
       {raindrops.map((rain) => (
         <motion.div
           key={`rain-${rain.id}`}
           className="absolute"
-          initial={{
-            x: rain.initialX,
-            y: -100,
-            opacity: 0,
-          }}
+          initial={{ x: rain.initialX, y: -100, opacity: 0 }}
           animate={{
             x: rain.initialX - 50,
-            y: window.innerHeight + 100,
+            y: screenSize.height + 100,
             opacity: [0, 0.6, 0.6, 0],
           }}
           transition={{
@@ -145,69 +152,41 @@ export function BackgroundAnimations() {
         </motion.div>
       ))}
 
-      {/* Floating Particles */}
+      {/* Particles */}
       <div className="absolute inset-0">
-      {particles.map((p, i) => (
-        <motion.div
-          key={`particle-${i}`}
-          className="absolute w-1 h-1 bg-amber-200/40 rounded-full"
-          initial={{ x: p.x, y: p.y }}
-          animate={{
-            x: Math.random() * screen.width,
-            y: Math.random() * screen.height,
-          }}
-          transition={{
-            duration: 10 + Math.random() * 10,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "linear",
-          }}
-        />
-      ))}
-    </div>
+        {particles.map((p) => (
+          <motion.div
+            key={`particle-${p.id}`}
+            className="absolute w-1 h-1 bg-amber-200/40 rounded-full"
+            initial={{ x: p.x, y: p.y }}
+            animate={{
+              x: Math.random() * screenSize.width,
+              y: Math.random() * screenSize.height,
+            }}
+            transition={{
+              duration: 10 + Math.random() * 10,
+              repeat: Number.POSITIVE_INFINITY,
+              ease: "linear",
+            }}
+          />
+        ))}
+      </div>
 
-      {/* Animated Shapes */}
+      {/* Animated Orbs */}
       <motion.div
         className="absolute top-1/4 left-1/4 w-32 h-32 bg-gradient-to-br from-blue-100/30 to-amber-100/30 rounded-full blur-xl"
-        animate={{
-          scale: [1, 1.2, 1],
-          x: [0, 50, 0],
-          y: [0, -30, 0],
-        }}
-        transition={{
-          duration: 12,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "easeInOut",
-        }}
+        animate={{ scale: [1, 1.2, 1], x: [0, 50, 0], y: [0, -30, 0] }}
+        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
       />
-
       <motion.div
         className="absolute top-3/4 right-1/4 w-24 h-24 bg-gradient-to-br from-amber-100/30 to-blue-100/30 rounded-full blur-xl"
-        animate={{
-          scale: [1, 0.8, 1],
-          x: [0, -40, 0],
-          y: [0, 40, 0],
-        }}
-        transition={{
-          duration: 15,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "easeInOut",
-          delay: 2,
-        }}
+        animate={{ scale: [1, 0.8, 1], x: [0, -40, 0], y: [0, 40, 0] }}
+        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 2 }}
       />
-
       <motion.div
         className="absolute top-1/2 right-1/3 w-20 h-20 bg-gradient-to-br from-yellow-100/30 to-blue-100/30 rounded-full blur-xl"
-        animate={{
-          scale: [1, 1.3, 1],
-          x: [0, 30, 0],
-          y: [0, -50, 0],
-        }}
-        transition={{
-          duration: 18,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "easeInOut",
-          delay: 4,
-        }}
+        animate={{ scale: [1, 1.3, 1], x: [0, 30, 0], y: [0, -50, 0] }}
+        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 4 }}
       />
     </div>
   );
