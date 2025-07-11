@@ -62,7 +62,7 @@ interface SavedLocation {
 
 const WeatherApp: React.FC = () => {
   const [query, setQuery] = useState("");
-  const [_weather, setWeather] = useState<WeatherData | null>(null);
+  const [, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [savedLocations, setSavedLocations] = useState<SavedLocation[]>([]);
@@ -72,7 +72,7 @@ const WeatherApp: React.FC = () => {
     null
   );
 
-  const [_appLoaded, setAppLoaded] = useState(false);
+  const [, setAppLoaded] = useState(false);
 
   const API_KEY = process.env.NEXT_PUBLIC_API_KEY;
 
@@ -155,7 +155,7 @@ const WeatherApp: React.FC = () => {
 
       const data = await fetchWeather(query);
       setCurrentWeather(data);
-    } catch (_err) {
+    } catch  {
       setError("Failed to fetch weather data. Please try again.");
     } finally {
       setLoading(false);
