@@ -5,7 +5,7 @@ import { useState,useEffect } from "react";
 import { Cloud, CloudRain, Sun } from "lucide-react";
 
 export function BackgroundAnimations() {
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [, setDimensions] = useState({ width: 0, height: 0 });
   const [clouds, setClouds] = useState<any[]>([]);
   const [suns, setSuns] = useState<any[]>([]);
   const [raindrops, setRaindrops] = useState<any[]>([]);
