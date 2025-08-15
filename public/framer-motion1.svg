@@ -1,0 +1,14 @@
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64">
+  <!-- Yellow Square -->
+  <rect x="0" y="0" width="35" height="35" fill="#FEF32A" rx="4"/>
+
+  <!-- Framer 3 lines inside the square -->
+  <path d="M9 0 L4 9 L0 9 L5 1 Z" fill="#0C1012" transform="translate(5,13)"/>
+  <path d="M20 2 C20 1 21 0 23 0 C25 0 26 1 26 2 C26 3 25 4 23 4 C21 4 20 3 20 2 Z" fill="#0C1012" transform="translate(5,13)"/>
+  <path d="M10 0 L15 0 L10 9 L5 9 Z" fill="#0C1012" transform="translate(5,13)"/>
+
+  <!-- Text "Framer Motion" -->
+  <text x="45" y="25" fill="white" font-family="Arial, sans-serif" font-size="22" font-weight="bold">
+    Framer Motion
+  </text>
+</svg>
