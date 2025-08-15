@@ -33,7 +33,7 @@ A clean and easy-to-use web app that shows real-time weather updates and forecas
 
 ## 🛠️ Tech Stack
 
-## ![NextJS](https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white)&nbsp; &nbsp;![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)&nbsp; &nbsp;![WeatherApi](./public/weatherapi_logo.webp)&nbsp; &nbsp;![Radix UI](https://img.shields.io/badge/radix%20ui-161618.svg?style=for-the-badge&logo=radix-ui&logoColor=white)&nbsp; &nbsp;![FramerMotion](./public/framer-motion1.svg)
+## ![NextJS](https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white)&nbsp; &nbsp;![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)&nbsp; &nbsp;![WeatherApi](./public/weatherapi_logo.svg)&nbsp; &nbsp;![Radix UI](https://img.shields.io/badge/radix%20ui-161618.svg?style=for-the-badge&logo=radix-ui&logoColor=white)&nbsp; &nbsp;![FramerMotion](./public/framer-motion1.svg)
 
 ## 📦 Installation
 
